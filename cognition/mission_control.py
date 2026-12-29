@@ -52,7 +52,7 @@ def _artifacts(exchange, runner, live, message_ids, registry, tags):
         try:
             artifact = runner.load(path.stem)
             inputs = {row["record_id"] for row in artifact.get("evidence_classification", ())}
-        except (OSError, ValueError, TypeError, KeyError, cycle.CycleArtifactError):
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, cycle.CycleArtifactError):
             continue
         # A shared cycle can contain another conversation or erased evidence.
         if not inputs or not inputs <= message_ids:
@@ -61,13 +61,20 @@ def _artifacts(exchange, runner, live, message_ids, registry, tags):
         cycles.append(aid)
         if artifact.get("termination") == cycle.AWAITING_HUMAN:
             waiting.append(aid)
+        scoped_lenses = set()
         for run in artifact.get("lens_runs", ()):
             rid = run["record_id"]
-            if rid in live and live[rid]["kind"] == cxp.KIND_LENS_OUTPUT:
-                lenses.setdefault(run["lens_id"], []).append(rid)
+            meta = live.get(rid)
+            if (meta and meta["kind"] == cxp.KIND_LENS_OUTPUT
+                    and set(meta["derived_from"]) == inputs):
+                scoped_lenses.add(rid)
+                lenses.setdefault(meta["lens_id"], []).append(rid)
         for disagreement in artifact.get("preserved_disagreements", ()):
             rid = disagreement["contradiction_id"]
-            if rid in live and contradiction.assess(exchange, rid)["status"] == "OPEN":
+            meta = live.get(rid)
+            if (meta and meta["kind"] == cxp.KIND_CONTRADICTION
+                    and set(meta["derived_from"]) and set(meta["derived_from"]) <= scoped_lenses
+                    and contradiction.assess(exchange, rid)["status"] == "OPEN"):
                 contradictions[rid] = "OPEN"
         if registry is not None and tags:
             try:
@@ -164,7 +171,11 @@ def project(exchange, *, customer_ref, engagement_ref, conversation_id, governor
             parents = set(meta["derived_from"])
             if (package and package["customer_ref"] == customer_ref and package["synthetic"] == synthetic
                     and parents and parents <= (message_ids | specs.keys()) and parents & message_ids):
-                status = delivery_desk.status(package["package_id"])
+                try:
+                    status = delivery_desk.status(package["package_id"])
+                except (OSError, ValueError, TypeError, KeyError, AttributeError, delivery.DeliveryRefused):
+                    status = {"package_id": package["package_id"], "status": delivery.INVALID,
+                              "intact": False, "current": None}
                 packages[rid] = {key: status[key] for key in ("package_id", "status", "intact", "current")}
                 if status["current"] and status["status"] == delivery.APPROVED_FOR_HANDOFF and status["signer_id"]:
                     signed.append(rid)

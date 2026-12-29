@@ -91,6 +91,23 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(projection["next_permitted_action"]["value"], "RECORD_CONSENT")
         self.assertEqual(projection["opportunity_state"]["business_state"], view.cell())
 
+    def test_cycle_cannot_reference_a_lens_from_another_conversation(self):
+        exchange = self.store()
+        exchange.all_record_metadata.return_value += ({
+            "record_id": "foreign-lens", "kind": cxp.KIND_LENS_OUTPUT,
+            "erased": False, "derived_from": ["foreign-message"], "lens_id": "foreign",
+        },)
+        with TemporaryDirectory() as root:
+            runner = Mock(artifact_root=Path(root))
+            runner.load.return_value = {
+                "evidence_classification": [{"record_id": "message"}],
+                "lens_runs": [{"record_id": "foreign-lens", "lens_id": "foreign"}],
+            }
+            (Path(root) / "cxp-art-test.json").write_text("{}", encoding="utf-8")
+            result = self.read(exchange, runner=runner)
+        self.assertEqual(result["lens_analysis"]["lens_outputs"], view.cell())
+        self.assertNotIn(b"foreign-lens", view.canonical_json(result))
+
     def test_missing_and_tampered_artifacts_are_excluded(self):
         with TemporaryDirectory() as root:
             runner = Mock(artifact_root=Path(root))
