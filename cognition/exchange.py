@@ -136,9 +136,12 @@ class _State:
 
 
 class CognitiveExchange:
-    def __init__(self, root: Path, consumers=(), lock_timeout_seconds: float = 5.0):
+    def __init__(self, root: Path, consumers=(), lock_timeout_seconds: float = 5.0, *, create=True):
         self.root = Path(root)
-        self.root.mkdir(parents=True, exist_ok=True)
+        if create:
+            self.root.mkdir(parents=True, exist_ok=True)
+        elif not (self.root / "exchange.jsonl").is_file():
+            raise FileNotFoundError("No existing exchange ledger")
         self._ledger_path = self.root / "exchange.jsonl"
         self._lock_path = self.root / "exchange.lock"
         self._payload_dir = self.root / "payloads"
