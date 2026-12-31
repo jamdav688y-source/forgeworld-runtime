@@ -496,21 +496,27 @@ private fun OpeningHand(c: BattleController, onPeek: (Card) -> Unit) {
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Hue.Ink.copy(alpha = 0.55f), Hue.Ink.copy(alpha = 0.94f), Hue.Ink))).safeDrawingPadding().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Spacer(Modifier.weight(1f))
-        Say(e.title, Type.Title)
-        Say(e.intro, Type.Body)
-        Spacer(Modifier.height(4.dp))
-        Say("Your opening hand. Tap any card you want replaced.", Type.Body, color = Hue.Gold)
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val w = (maxWidth - 12.dp) / 3
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                c.view.one.hand.chunked(3).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
-                        row.forEach { ref ->
-                            val out = ref.id in swap
-                            Box(Modifier.combinedClickable(remember { MutableInteractionSource() }, null, onLongClickLabel = "Inspect", onLongClick = { onPeek(ref.card) }, role = Role.Checkbox) { swap = if (out) swap - ref.id else swap + ref.id }.testTag("open_${ref.id}")) {
-                                CardFace(ref.card, w, dim = out)
-                                if (out) Say("Replace", Type.Button, Modifier.align(Alignment.Center), color = Hue.Ember)
+        // The hand gives way before the button does: short screens get a one-line title, and very
+        // large system fonts scroll.
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), Alignment.BottomStart) {
+            val short = maxHeight < 640.dp
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(if (short) 10.dp else 14.dp)) {
+                Say(e.title, if (short) Type.Heading else Type.Title)
+                Say(e.intro, Type.Body)
+                Spacer(Modifier.height(4.dp))
+                Say("Your opening hand. Tap any card you want replaced.", Type.Body, color = Hue.Gold)
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val w = (maxWidth - 12.dp) / 3
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        c.view.one.hand.chunked(3).forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+                                row.forEach { ref ->
+                                    val out = ref.id in swap
+                                    Box(Modifier.combinedClickable(remember { MutableInteractionSource() }, null, onLongClickLabel = "Inspect", onLongClick = { onPeek(ref.card) }, role = Role.Checkbox) { swap = if (out) swap - ref.id else swap + ref.id }.testTag("open_${ref.id}")) {
+                                        CardFace(ref.card, w, dim = out)
+                                        if (out) Say("Replace", Type.Button, Modifier.align(Alignment.Center), color = Hue.Ember)
+                                    }
+                                }
                             }
                         }
                     }

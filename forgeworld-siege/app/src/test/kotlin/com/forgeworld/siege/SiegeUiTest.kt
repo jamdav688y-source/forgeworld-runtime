@@ -2,6 +2,8 @@ package com.forgeworld.siege
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.forgeworld.siege.battle.BattleController
@@ -131,11 +133,14 @@ class SiegeUiTest {
 
     @Test @Config(qualifiers = "w360dp-h640dp-xhdpi")
     fun `the battle fits a small phone`() {
-        pump(200)
+        pump(200); shot("29_small_title")
+        rule.onNodeWithText("Defend the Keep").assertIsDisplayed()
+        rule.onNodeWithText("The Host attacks on instinct.").assertIsDisplayed()
         model.vault.match = MatchRecord("frostwater_siege", Difficulty.SIEGE, StarterDecks.drownedMuster, StarterDecks.rimeboundHost, 8)
         rule.activity.runOnUiThread { model.resume() }
         pump(700); shot("30_small_opening")
-        rule.onNodeWithText("Keep this hand").assertIsDisplayed()
+        // Displayed is not enough: a crushed button still counts as displayed.
+        rule.onNodeWithText("Keep this hand").assertIsDisplayed().assertHeightIsAtLeast(18.dp)
         tap("Keep this hand")
         val c = battle
         pumpUntil("your turn") { c.yourMove && c.view.phase == Phase.MUSTER }
