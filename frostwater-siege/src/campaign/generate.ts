@@ -36,7 +36,7 @@ function attempt(o: GenOpts, n: number): EncounterSpec {
   const free = (x0: number, x1: number): Pos | null => { const cells = shuffle(h, Array.from({ length: (x1 - x0) * H }, (_, i) => ({ x: x0 + (i % (x1 - x0)), y: Math.floor(i / (x1 - x0)) }))); for (const p of cells) { const ch = g[p.y][p.x]; if (!'W#~'.includes(ch) && !occupied.has(p.y * W + p.x)) { occupied.add(p.y * W + p.x); return p; } } return null; };
   let objective: Objective = { type: 'rout' }; const enemies: Placed[] = []; let roundLimit: number | undefined;
   if (o.objective === 'hold') { const cx = 7 + nextInt(h, 2), cy = 3 + nextInt(h, 3), tiles = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => ({ x: cx + dx, y: cy + dy })); for (const t of tiles) g[t.y][t.x] = 'r'; objective = { type: 'hold', tiles, rounds: 2 }; }
-  if (o.objective === 'escape') { const tiles = [3, 4, 5].map(y => ({ x: W - 1, y })); for (const t of tiles) g[t.y][t.x] = 'r'; objective = { type: 'escape', tiles, count: 3 }; roundLimit = 10; }
+  if (o.objective === 'escape') { const tiles = [3, 4, 5].map(y => ({ x: W - 1, y })); for (const t of tiles) g[t.y][t.x] = 'r'; objective = { type: 'escape', tiles, count: 3, opens: 3 }; roundLimit = 10; }
   if (o.objective === 'survive') objective = { type: 'survive', rounds: 5 };
   if (o.objective === 'destroy') { for (let i = 0; i < 2; i++) { const p = free(6, W); if (p) enemies.push([o.biome === 'ashen' ? 'brazier' : 'anchor', p.x, p.y, 'target']); } objective = { type: 'destroy', tag: 'target' }; }
   let budget = o.budget;
@@ -79,7 +79,7 @@ export interface Expedition {
   options: StageOption[]; battle: BattleState | null; current: StageOption | null; reward: { kind: string; id: string; up?: CardUpgrade }[] | null; armoury: string[]; over: null | 'won' | 'lost'; score: number; history: { stage: number; biome: string; objective: string; rounds: number; won: boolean }[];
 }
 function rollOptions(x: Expedition): StageOption[] {
-  const h = { rng: hashSeed(x.seed, 'stage', x.stage) }, last = x.stage === EXPEDITION_STAGES - 1, mid = x.stage === 3, biomes = shuffle(h, Object.keys(BIOMES)), objs = shuffle(h, ['rout', 'hold', 'survive', 'escape', 'destroy'] as ObjType[]), spoils = shuffle(h, ['card', 'equipment', 'training'] as const);
+  const h = { rng: hashSeed(x.seed, 'stage', x.stage) }, last = x.stage === EXPEDITION_STAGES - 1, mid = x.stage === 3, was = x.history[x.history.length - 1], biomes = shuffle(h, Object.keys(BIOMES).filter(b => b !== was?.biome)), objs = shuffle(h, (['rout', 'hold', 'survive', 'escape', 'destroy'] as ObjType[]).filter(o => o !== was?.objective)), spoils = shuffle(h, ['card', 'equipment', 'training'] as const);
   return [0, 1].map(i => ({ biome: biomes[i], objective: last || (mid && i === 0) ? 'slay' : objs[i], budget: 8 + x.stage * 2 + (i === 1 ? 1 : 0), tier: Math.min(4, Math.floor(x.stage * 0.65)), seed: hashSeed(x.seed, x.stage, i), spoils: spoils[i] }));
 }
 export function newExpedition(seed: number, party: string[], difficulty: Difficulty, starter: string): Expedition {

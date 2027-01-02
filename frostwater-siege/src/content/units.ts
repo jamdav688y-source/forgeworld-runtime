@@ -50,10 +50,10 @@ const list: UnitTemplate[] = [
   U('crown_knight', 'Crown Knight', [20, 5, 2, 4, 5, 3], ['strike', 'crown_sweep', 'shield_up'], ['cold_blood'], 'knight', 'Elite', 'The Regent’s own. Dangerous when surrounded by you.'),
   // 6 commanders
   U('cmd_bridge', 'Halvard, the Bridgewarden', [34, 5, 1, 3, 4, 3], ['strike', 'shove', 'shield_up', 'war_cry'], ['sig_bulwark'], 'boss_shield', 'Sentinel', 'Once Maera’s captain. Holds the bridge for whoever pays.'),
-  U('cmd_gale', 'Ysolt Galerider', [32, 6, 0, 5, 9, 4], ['bolt', 'wind_wall', 'pounce'], ['sig_galerider', 'cold_blood'], 'boss_rider', 'Raider', 'Queen of the high passes. Never where you left her.'),
-  U('cmd_ash', 'Warlord Gorrath', [44, 5, 1, 4, 5, 3], ['strike', 'breaker_charge', 'war_cry'], ['sig_kindled'], 'boss_brute', 'Vanguard', 'Burns so that his clans may be warm.'),
-  U('cmd_root', 'Alder-King Ruun', [42, 5, 1, 3, 4, 6], ['spark', 'thorn_snare', 'mend_bark', 'war_cry'], ['sig_rootking'], 'boss_root', 'Marshal', 'Old as the wood, and as patient.'),
-  U('cmd_glass', 'Cantor Ilyth', [38, 5, 0, 4, 6, 7], ['spark', 'shard_volley', 'stormlash'], ['sig_choir'], 'boss_glass', 'Oracle', 'Hears the winter thinking, and obeys.'),
+  U('cmd_gale', 'Ysolt Galerider', [44, 6, 0, 5, 9, 4], ['bolt', 'wind_wall', 'pounce'], ['sig_galerider', 'cold_blood'], 'boss_rider', 'Raider', 'Queen of the high passes. Never where you left her.'),
+  U('cmd_ash', 'Warlord Gorrath', [52, 5, 1, 4, 5, 3], ['strike', 'breaker_charge', 'war_cry'], ['sig_kindled'], 'boss_brute', 'Vanguard', 'Burns so that his clans may be warm.'),
+  U('cmd_root', 'Alder-King Ruun', [47, 5, 1, 3, 4, 6], ['spark', 'thorn_snare', 'mend_bark', 'war_cry'], ['sig_rootking'], 'boss_root', 'Marshal', 'Old as the wood, and as patient.'),
+  U('cmd_glass', 'Cantor Ilyth', [48, 5, 0, 4, 6, 7], ['spark', 'shard_volley', 'stormlash'], ['sig_choir'], 'boss_glass', 'Oracle', 'Hears the winter thinking, and obeys.'),
   U('cmd_regent', 'Ysmaire, the Pale Regent', [60, 6, 1, 4, 6, 8], ['frostbolt', 'regent_winter', 'regent_light', 'stormlash'], ['sig_regent'], 'boss_regent', 'Oracle', 'Put on the crown to stop a flood. Has not been able to take it off.'),
   // allies, summons, structures
   U('militia', 'Ford Militia', [14, 4, 1, 4, 4, 1], ['strike'], [], 'militia', 'Ally', 'Ferrymen with borrowed spears.'),
@@ -62,7 +62,7 @@ const list: UnitTemplate[] = [
   U('conclave_adept', 'Conclave Adept', [14, 5, 0, 4, 5, 5], ['spark', 'shard_volley'], [], 'caster', 'Ally', 'Came to listen. Stayed to fight.'),
   U('wolf', 'Spirit Wolf', [10, 4, 0, 6, 9, 1], ['strike', 'pounce'], ['cold_blood'], 'hound', 'Summon', 'A hunting memory given teeth.'),
   U('villager', 'Refugee', [18, 1, 0, 3, 1, 0], [], [], 'villager', 'Civilian', 'Cannot fight. Must live.', true),
-  U('granary', 'Granary', [26, 0, 0, 0, 0, 0], [], [], 'granary', 'Structure', 'A winter’s food.', true),
+  U('granary', 'Granary', [34, 0, 0, 0, 0, 0], [], [], 'granary', 'Structure', 'A winter’s food.', true),
   U('standard', 'Rallying Standard', [8, 0, 0, 0, 0, 0], [], ['banner_aura'], 'banner', 'Structure', 'Allies within 2 tiles deal +1 and take 1 less damage.', true),
   U('ice_wall', 'Ice Pillar', [10, 0, 0, 0, 0, 0], [], [], 'icewall', 'Structure', 'Blocks movement and sight.', true),
   U('brazier', 'War Brazier', [22, 0, 1, 0, 0, 0], [], ['banner_aura'], 'brazier', 'Structure', 'Foes near it hit harder. Put it out.', true),

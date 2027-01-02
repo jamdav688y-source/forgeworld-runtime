@@ -86,7 +86,7 @@ export interface Unit {
 }
 export type Objective =
   | { type: 'rout' } | { type: 'slay'; tag: string } | { type: 'hold'; tiles: Pos[]; rounds: number }
-  | { type: 'survive'; rounds: number } | { type: 'escape'; tiles: Pos[]; count: number } | { type: 'destroy'; tag: string };
+  | { type: 'survive'; rounds: number } | { type: 'escape'; tiles: Pos[]; count: number; opens?: number } | { type: 'destroy'; tag: string };
 export type Bonus = { type: 'fast'; rounds: number } | { type: 'noDown' } | { type: 'combos'; n: number } | { type: 'protect'; tag: string; name: string };
 export interface Reinforcement { round: number; units: string[]; at: Pos[]; side?: Side }
 export type Phase = 'INITIALIZE' | 'ROUND_START' | 'TURN_START' | 'AWAIT_ACTION' | 'VALIDATE_ACTION' | 'RESOLVE_ACTION' | 'PRESENT_EVENTS'

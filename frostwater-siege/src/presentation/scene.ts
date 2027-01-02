@@ -24,7 +24,7 @@ export class BattleScene {
   frameMs: number[] = []; private slow = 0; fast = 0; onFrame: (() => void) | null = null; active: string | null = null; drawCalls = 0; private time = 0; private waterMat: THREE.MeshStandardMaterial; private disposed = false;
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas; this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.02; this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.16; this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene.add(this.board, this.env, this.hemi, this.sun, this.sun.target, this.warm); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.03;
     this.waterMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.9 });
     this.waterMat.onBeforeCompile = sh => { sh.uniforms.uT = this.uT; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vec4 wp0 = instanceMatrix * vec4(position,1.0); if(position.y>0.0) transformed.y += sin(wp0.x*2.3+uT*1.3)*0.018+cos(wp0.z*2.9+uT)*0.018;'); };

@@ -48,3 +48,24 @@ test('expedition: seeded, resumable, varied, completable', () => {
   for (let i = 0; i < EXPEDITION_STAGES; i++) { if (!a.battle) startStage(a, i % 2); a.battle = { ...a.battle!, phase: 'COMPLETE', outcome: 'victory' }; finishStage(a); if (a.reward) { claimStage(a, 0); assert.throws(() => claimStage(a, 0)); } } assert.equal(a.over, 'won');
 });
 test('a whole campaign is winnable by the headless player through public functions', () => { const c = autoCampaign(1, 'story', 'story', undefined, { check: true, maxTries: 12 }); assert.ok(c.ending); assert.ok(autoBattle); });
+test('opening plans change the opening state and nothing is free', () => {
+  for (const k of Object.keys(C.STRATEGIES) as C.Strategy[]) {
+    const c = C.newCampaign(5, 'standard', 'river_guard'), { state } = C.startBattle(c, 'r1_1', k), hs = state.units.filter(u => u.charId);
+    if (k === 'press') assert.ok(hs.every(u => u.statuses.some(s => s.id === 'inspired')));
+    if (k === 'brace') assert.ok(hs.every(u => u.statuses.some(s => s.id === 'barrier')) && !hs.some(u => u.statuses.some(s => s.id === 'inspired')));
+    if (k === 'prepare') { const d = C.newCampaign(5, 'standard', 'river_guard'), other = C.startBattle(d, 'r1_1', 'brace').state; assert.equal(state.command, other.command + 1); }
+  }
+});
+test('expedition stages vary: no biome or objective twice running, and seeds differ', () => {
+  const firsts = new Set<string>();
+  for (let seed = 0; seed < 30; seed++) {
+    const x = newExpedition(seed, ['maera', 'sevrin', 'tamsin', 'oriel'], 'standard', 'river_guard'); firsts.add(x.options[0].biome + x.options[0].objective);
+    for (let i = 0; i < 2; i++) { const o = x.options[0], r = startStage(x, 0); x.battle = { ...r.state, phase: 'COMPLETE', outcome: 'victory', outcomeReason: '' }; finishStage(x); claimStage(x, 0); for (const n of x.options) { assert.notEqual(n.biome, o.biome); assert.notEqual(n.objective, o.objective); } }
+  }
+  assert.ok(firsts.size > 10, `only ${firsts.size} different openings in 30 seeds`);
+});
+test('an escape exit does nothing before it opens', () => {
+  const x = newExpedition(1, ['maera', 'sevrin', 'tamsin', 'oriel'], 'standard', 'river_guard'); x.options[0] = { ...x.options[0], objective: 'escape' }; const { state } = startStage(x, 0), o = state.objective; assert.equal(o.type, 'escape'); if (o.type !== 'escape') return;
+  const s = structuredClone(state), u = s.units.find(k => k.id === s.order[s.turnIdx])!; if (u.ctrl !== 'human') return; u.x = o.tiles[0].x; u.y = o.tiles[0].y; const early = resolve(s, { type: 'end', actorId: u.id, expectedStateVersion: s.stateVersion }); assert.ok(!early.state.units.find(k => k.id === u.id)!.escaped);
+  const late = structuredClone(s); late.round = o.opens!; const r = resolve(late, { type: 'end', actorId: u.id, expectedStateVersion: late.stateVersion }); assert.ok(r.state.units.find(k => k.id === u.id)!.escaped);
+});

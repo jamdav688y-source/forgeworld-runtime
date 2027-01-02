@@ -540,7 +540,7 @@ function finishTurn(c: Ctx, first: Unit) {
       hooks(c, u, 'turnEnd');
       for (const st of u.statuses.slice()) if (STATUS[st.id].tick === 'end' && --st.dur <= 0) dropStatus(c, u, st.id);
       for (const k of Object.keys(u.cds)) if (--u.cds[k] <= 0) delete u.cds[k];
-      if (s.objective.type === 'escape' && u.side === 'player' && u.ctrl === 'human' && s.objective.tiles.some(p => same(p, u!))) { u.escaped = true; c.ev.push({ e: 'escape', id: u.id }); }
+      if (s.objective.type === 'escape' && s.round >= (s.objective.opens ?? 1) && u.side === 'player' && u.ctrl === 'human' && s.objective.tiles.some(p => same(p, u!))) { u.escaped = true; c.ev.push({ e: 'escape', id: u.id }); }
     }
     s.turnIdx++;
     while (s.turnIdx < s.order.length && !onBoard(unitById(s, s.order[s.turnIdx])!)) s.turnIdx++;
@@ -632,7 +632,7 @@ export const objectiveText = (s: BattleState): string => {
   switch (o.type) {
     case 'rout': return 'Defeat all enemies'; case 'slay': return `Defeat ${s.units.find(u => u.tag === o.tag)?.name ?? 'the commander'}`;
     case 'hold': return `Hold the marked ground: ${s.holdProgress}/${o.rounds} rounds`; case 'survive': return `Survive until the end of round ${o.rounds} (now ${s.round})`;
-    case 'escape': return `Reach the exit: ${s.units.filter(u => u.escaped).length}/${o.count} escaped`; case 'destroy': return `Destroy: ${s.units.filter(u => u.tag === o.tag && onBoard(u)).length} remaining`;
+    case 'escape': return s.round < (o.opens ?? 1) ? `The way out opens in round ${o.opens}. End a turn there with ${o.count} heroes` : `Reach the exit: ${s.units.filter(u => u.escaped).length}/${o.count} escaped`; case 'destroy': return `Destroy: ${s.units.filter(u => u.tag === o.tag && onBoard(u)).length} remaining`;
   }
 };
 export { astar };
