@@ -1,0 +1,98 @@
+{
+  "name": "frostwater-siege",
+  "productName": "Frostwater Siege",
+  "version": "0.6.0",
+  "description": "Frostwater Siege: Kingdoms of the Shattered Crossing. A single-player tactical strategy RPG.",
+  "author": "Frostwater Siege",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "node --test \"tests/*.test.ts\"",
+    "build": "node tools/build.mjs",
+    "serve": "node tools/build.mjs --serve",
+    "start": "npm run build && electron .",
+    "sim": "node tools/simulate.ts",
+    "e2e": "npm run build && node tools/e2e.mjs",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never",
+    "dist:dir": "npm run build && electron-builder --win dir --x64 --publish never"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya": "^6.0.3",
+    "@fontsource/alegreya-sans": "^6.0.3",
+    "@fontsource/alegreya-sc": "^6.0.3",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2"
+  },
+  "build": {
+    "appId": "net.frostwater.siege",
+    "productName": "Frostwater Siege",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "LICENSES",
+        "to": "LICENSES"
+      }
+    ],
+    "asar": true,
+    "publish": null,
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "FrostwaterSiege-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "FrostwaterSiege-Portable-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "icon": "build/icon.png",
+      "category": "Game"
+    }
+  }
+}
