@@ -1,0 +1,31 @@
+{
+  "name": "frostwater-siege",
+  "productName": "Frostwater Siege",
+  "version": "0.6.0",
+  "description": "Frostwater Siege: Kingdoms of the Shattered Crossing. A single-player tactical strategy RPG.",
+  "author": "Frostwater Siege",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "node --test \"tests/*.test.ts\"",
+    "build": "node tools/build.mjs",
+    "serve": "node tools/build.mjs --serve",
+    "start": "npm run build && electron .",
+    "sim": "node tools/simulate.ts",
+    "e2e": "npm run build && node tools/e2e.mjs",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never",
+    "dist:dir": "npm run build && electron-builder --win dir --x64 --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2"
+  }
+}
