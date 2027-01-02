@@ -104,7 +104,22 @@ export function encounterFor(c: Campaign, node: string): { spec: EncounterSpec; 
 }
 /** Resolve: each earlier defeat here (up to 2) grants 1 Command and a 3-point Barrier to every hero. Shown before battle. */
 export const resolveBonus = (c: Campaign, node: string) => Math.min(2, c.records.filter(r => r.node === node && r.outcome === 'defeat').length);
-export function startBattle(c: Campaign, node: string): { state: BattleState; events: GameEvent[] } {
+export const STRATEGIES = {
+  press: { name: 'Press', icon: '⚔', desc: 'Every hero begins Inspired: +2 damage through their first two turns.' },
+  brace: { name: 'Brace', icon: '⛨', desc: 'Every hero begins with a 4-point Barrier and Guard until their first turn.' },
+  prepare: { name: 'Prepare', icon: '✦', desc: 'Begin with 1 extra Command and every hero at full focus.' },
+} as const;
+export type Strategy = keyof typeof STRATEGIES;
+/** Opening plan chosen during preparation. Applied to the board before the first round. */
+export function applyStrategy(s: BattleState, k: Strategy) {
+  for (const u of s.units) if (u.ctrl === 'human') {
+    if (k === 'press') u.statuses.push({ id: 'inspired', dur: 2, n: 1 });
+    if (k === 'brace') { const b = u.statuses.find(x => x.id === 'barrier'); if (b) b.n = Math.min(12, b.n + 4); else u.statuses.push({ id: 'barrier', dur: 2, n: 4, src: u.id }); u.statuses.push({ id: 'guard', dur: 1, n: 1, src: u.id }); }
+    if (k === 'prepare') u.focus = u.focusMax;
+  }
+  if (k === 'prepare') s.command++;
+}
+export function startBattle(c: Campaign, node: string, strategy: Strategy = 'brace'): { state: BattleState; events: GameEvent[] } {
   idle(c); need(!c.pending, 'Claim your reward first'); need(ENCOUNTERS[node] && availableNodes(c).includes(node), 'That encounter is not available');
   const errs = deckErrors(c); need(!errs.length, errs[0]); need(c.squad.length, 'Choose a squad');
   const { spec } = encounterFor(c, node), tries = c.records.filter(r => r.node === node).length;
@@ -118,6 +133,7 @@ export function startBattle(c: Campaign, node: string): { state: BattleState; ev
     if (c.buildings.scout >= 3) u.statuses.push({ id: 'marked', dur: 2, n: 1 }, { id: 'revealed', dur: 2, n: 1 });
     if (node === 'r6_3' && c.flags.letter_answered) u.statuses.push({ id: 'weakened', dur: 3, n: 1 });
   }
+  need(STRATEGIES[strategy], 'Unknown strategy'); applyStrategy(s, strategy);
   const r = beginBattle(s); c.battle = r.state; c.node = node;
   return { state: r.state, events: r.events };
 }
@@ -216,14 +232,18 @@ export function chooseEvent(c: Campaign, node: string, choiceId: string): { outc
 // ---------- kingdom ----------
 export function build(c: Campaign, id: BuildingId) { idle(c); const d = BUILDINGS[id], lv = c.buildings[id]; need(d && lv < d.levels.length, 'Already complete'); spend(c, d.levels[lv].cost); c.buildings[id]++; }
 export function learnSkill(c: Campaign, who: string, node: string) {
-  idle(c); const ch = c.characters.find(x => x.id === who); need(ch, 'No such hero'); const n = CLASSES[ch!.classId].nodes.find(x => x.id === node); need(n, 'No such skill');
+  idle(c); const ch = c.characters.find(x => x.id === who); need(ch, 'No such hero'); learnNode(ch!, node);
+}
+export function learnNode(ch: Character, node: string) {
+  const n = CLASSES[ch.classId].nodes.find(x => x.id === node); need(n, 'No such skill');
   need(ch!.skillPoints > 0, 'No skill points'); need(!ch!.skills.includes(node), 'Already learned');
   need(n!.tier === 0 || ch!.skills.includes(`${ch!.classId}.${n!.path}.${n!.tier - 1}`), 'Learn the previous skill on this path first');
   ch!.skills.push(node); ch!.skillPoints--;
 }
 export function respec(c: Campaign, who: string) { idle(c); need(c.buildings.training >= 1, 'Needs a Training Hall'); const ch = c.characters.find(x => x.id === who); need(ch && ch.skills.length, 'Nothing to retrain'); spend(c, { essence: 1 }); ch!.skillPoints += ch!.skills.length; ch!.skills = []; }
-export function equip(c: Campaign, who: string, id: string | null, slot: 'weapon' | 'relic') {
-  idle(c); const ch = c.characters.find(x => x.id === who); need(ch, 'No such hero');
+export function equip(c: Campaign, who: string, id: string | null, slot: 'weapon' | 'relic') { idle(c); equipOn(c, who, id, slot); }
+export function equipOn(c: { characters: Character[]; armoury: string[] }, who: string, id: string | null, slot: 'weapon' | 'relic') {
+  const ch = c.characters.find(x => x.id === who); need(ch, 'No such hero');
   if (id) { need(c.armoury.includes(id), 'Not in the armoury'); need(EQUIPMENT[id].slot === slot, 'Wrong slot'); c.armoury.splice(c.armoury.indexOf(id), 1); }
   const old = ch!.equipment[slot]; if (old) c.armoury.push(old);
   if (id) ch!.equipment[slot] = id; else delete ch!.equipment[slot];

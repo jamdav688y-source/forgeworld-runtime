@@ -20,6 +20,9 @@
     "dist:dir": "npm run build && electron-builder --win dir --x64 --publish never"
   },
   "devDependencies": {
+    "@fontsource/alegreya": "^6.0.3",
+    "@fontsource/alegreya-sans": "^6.0.3",
+    "@fontsource/alegreya-sc": "^6.0.3",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
     "electron": "^45.8.3",
