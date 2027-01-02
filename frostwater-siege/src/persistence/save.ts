@@ -8,8 +8,8 @@ export const SAVE_SCHEMA = 2, SLOTS = 3;
 export interface Store { read(key: string): string | null; write(key: string, text: string): void; remove(key: string): void }
 export interface SaveMeta { title: string; detail: string; when: number }
 interface Envelope { app: 'frostwater-siege'; schema: number; checksum: string; meta: SaveMeta; payload: unknown }
-export interface Settings { master: number; music: number; sfx: number; muted: boolean; reducedMotion: boolean; shake: number; animSpeed: number; quality: 'auto' | 'low' | 'balanced' | 'high' | 'cinematic'; uiScale: number; tutorial: boolean; debugAI: boolean }
-export const DEFAULT_SETTINGS: Settings = { master: 0.8, music: 0.5, sfx: 0.8, muted: false, reducedMotion: false, shake: 0.6, animSpeed: 1, quality: 'auto', uiScale: 1, tutorial: true, debugAI: false };
+export interface Settings { master: number; music: number; sfx: number; muted: boolean; reducedMotion: boolean; shake: number; animSpeed: number; quality: 'auto' | 'low' | 'balanced' | 'high' | 'cinematic'; uiScale: number; tutorial: boolean; debugAI: boolean; showFps: boolean }
+export const DEFAULT_SETTINGS: Settings = { master: 0.8, music: 0.5, sfx: 0.8, muted: false, reducedMotion: false, shake: 0.6, animSpeed: 1, quality: 'auto', uiScale: 1, tutorial: true, debugAI: false, showFps: false };
 
 export function checksum(text: string): string { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = (Math.imul(b, 33) + c) | 0; } return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0'); }
 

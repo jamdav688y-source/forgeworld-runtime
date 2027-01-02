@@ -16,7 +16,7 @@ export const CLASSES: Record<ClassId, ClassDef> = {
   arcanist: C('arcanist', 'Arcanist', [16, 5, 0, 4, 5, 6], '#b58cf0', ['spark', 'ember_lance', 'attune'], ['Elementalist', 'Luminary'],
     nodes('arcanist', ['tempest', 'spell_sequence', 'conduit', 'lingering_embers'], ['starfall', 'crystal_heart', 'focus_well', 'overflow']),
     'Magical combinations', 'Every terrain is a loaded question.', 'Area damage, elemental combinations.', 'Least health; empties focus quickly.'),
-  duelist: C('duelist', 'Duelist', [20, 6, 0, 5, 8, 4], '#e07a72', ['strike', 'riposte', 'lunge'], ['Shadowblade', 'Champion'],
+  duelist: C('duelist', 'Duelist', [24, 6, 1, 5, 8, 4], '#e07a72', ['strike', 'riposte', 'lunge'], ['Shadowblade', 'Champion'],
     nodes('duelist', ['cut_the_tempo', 'backstab', 'vanish', 'first_blood'], ['challenge', 'single_combat', 'flowing_blade', 'relentless']),
     'Focused engagements', 'One opponent at a time, quickly.', 'High single-target damage, initiative control.', 'No armour; suffers when surrounded.'),
   tactician: C('tactician', 'Tactician', [20, 4, 1, 4, 6, 4], '#e8c069', ['bolt', 'rally', 'read_intent'], ['Strategist', 'Standard-Bearer'],

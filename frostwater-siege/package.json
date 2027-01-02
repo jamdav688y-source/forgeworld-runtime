@@ -50,6 +50,7 @@
       }
     ],
     "asar": true,
+    "publish": null,
     "electronLanguages": [
       "en-US"
     ],

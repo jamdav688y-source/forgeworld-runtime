@@ -103,7 +103,9 @@ export function encounterFor(c: Campaign, node: string): { spec: EncounterSpec; 
   return { spec, notes };
 }
 /** Resolve: each earlier defeat here (up to 2) grants 1 Command and a 3-point Barrier to every hero. Shown before battle. */
-export const resolveBonus = (c: Campaign, node: string) => Math.min(2, c.records.filter(r => r.node === node && r.outcome === 'defeat').length);
+/** Help after repeated defeats, in words. Power joins from the third, because Barrier fades before a long fight ends. */
+export const resolveText = (c: Campaign, node: string) => { const n = resolveBonus(c, node); return `+${Math.min(2, n)} Command, a ${3 * n}-point Barrier${n > 2 ? ` and +${n - 2} power` : ''} for every hero`; };
+export const resolveBonus = (c: Campaign, node: string) => Math.min(5, c.records.filter(r => r.node === node && r.outcome === 'defeat').length);
 export const STRATEGIES = {
   press: { name: 'Press', icon: '⚔', desc: 'Every hero begins Inspired: +2 damage through their first two turns.' },
   brace: { name: 'Brace', icon: '⛨', desc: 'Every hero begins with a 4-point Barrier and Guard until their first turn.' },
@@ -126,7 +128,7 @@ export function startBattle(c: Campaign, node: string, strategy: Strategy = 'bra
   const party = c.squad.map(id => c.characters.find(x => x.id === id)!);
   const s = createBattle(spec, party, {
     seed: hashSeed(c.seed, node, tries), difficulty: c.difficulty, deck: c.deck.map(u => c.collection.find(k => k.uid === u)!), items: c.items,
-    commandBonus: [0, 1, 1, 2][c.buildings.council] + resolveBonus(c, node), startBarrier: 3 * resolveBonus(c, node) + (c.buildings.infirmary >= 3 ? 3 : 0) + (node === 'r6_3' && c.flags.letter_read ? 5 : 0), bondPairs: activeBonds(c),
+    commandBonus: [0, 1, 1, 2][c.buildings.council] + Math.min(2, resolveBonus(c, node)), powerBonus: Math.max(0, resolveBonus(c, node) - 2), startBarrier: 3 * resolveBonus(c, node) + (c.buildings.infirmary >= 3 ? 3 : 0) + (node === 'r6_3' && c.flags.letter_read ? 5 : 0), bondPairs: activeBonds(c),
   });
   s.condition = REGIONS[c.region].condition;
   for (const u of s.units) if (u.commander) {

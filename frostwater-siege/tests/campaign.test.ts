@@ -69,3 +69,8 @@ test('an escape exit does nothing before it opens', () => {
   const s = structuredClone(state), u = s.units.find(k => k.id === s.order[s.turnIdx])!; if (u.ctrl !== 'human') return; u.x = o.tiles[0].x; u.y = o.tiles[0].y; const early = resolve(s, { type: 'end', actorId: u.id, expectedStateVersion: s.stateVersion }); assert.ok(!early.state.units.find(k => k.id === u.id)!.escaped);
   const late = structuredClone(s); late.round = o.opens!; const r = resolve(late, { type: 'end', actorId: u.id, expectedStateVersion: late.stateVersion }); assert.ok(r.state.units.find(k => k.id === u.id)!.escaped);
 });
+test('resolve grows with defeats, so a campaign cannot stall', () => {
+  const c = C.newCampaign(9); const first = C.startBattle(c, 'r1_1').state.units.find(u => u.charId === 'maera')!.power; lose(c);
+  for (let i = 0; i < 5; i++) { C.startBattle(c, 'r1_1'); lose(c); } assert.equal(C.resolveBonus(c, 'r1_1'), 5); const u = C.startBattle(c, 'r1_1').state.units.find(x => x.charId)!; void u;
+  const m = c.battle!.units.find(x => x.charId === 'maera'); if (m) assert.ok(m.power >= first + 2); assert.match(C.resolveText(c, 'r1_1'), /\+2 Command, a 15-point Barrier and \+3 power/);
+});

@@ -41,7 +41,7 @@ export function heroStats(ch: Character) {
     move: Math.max(2, c.move + sum('move') - (ch.injuries.includes('leg') ? 1 : 0)), init: c.init + sum('init'), focusMax: c.focus + sum('focusMax'), focusStart: Math.ceil(c.focus / 2) + sum('focusStart'),
   };
 }
-export interface BattleOpts { seed: number; difficulty: Difficulty; deck: CardInst[]; commandBonus?: number; items?: Record<string, number>; startBarrier?: number; bondPairs?: [string, string][] }
+export interface BattleOpts { seed: number; difficulty: Difficulty; deck: CardInst[]; commandBonus?: number; items?: Record<string, number>; startBarrier?: number; powerBonus?: number; bondPairs?: [string, string][] }
 export function createBattle(spec: EncounterSpec, party: Character[], o: BattleOpts): BattleState {
   const m = parseMap(spec.map);
   const s: BattleState = {
@@ -60,6 +60,7 @@ export function createBattle(spec: EncounterSpec, party: Character[], o: BattleO
       ap: 0, focus: Math.min(st.focusMax, st.focusStart), focusMax: st.focusMax, abilities: partner ? [...st.abilities, 'bond_strike'] : st.abilities, cds: {}, statuses: [], passives: st.passives, alive: true, structure: false,
       personality: 'vanguard', turn: { moved: 0, once: [] }, battleOnce: [], bond: partner,
     };
+    if (o.powerBonus) u.power += o.powerBonus;
     if (o.startBarrier) u.statuses.push({ id: 'barrier', dur: 2, n: o.startBarrier, src: u.id });
     s.units.push(u);
   });
